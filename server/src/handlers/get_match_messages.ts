@@ -1,9 +1,21 @@
+import { db } from '../db';
+import { messagesTable } from '../db/schema';
 import { type GetMatchMessagesInput, type Message } from '../schema';
+import { eq, asc } from 'drizzle-orm';
 
 export const getMatchMessages = async (input: GetMatchMessagesInput): Promise<Message[]> => {
-    // This is a placeholder declaration! Real code should be implemented here.
-    // The goal of this handler is fetching all messages for a specific match.
-    // It should query the messages table for the given match_id, ordered by created_at.
-    // Should include sender information for displaying who sent each message.
-    return Promise.resolve([]);
+  try {
+    // Query messages for the given match_id, ordered by created_at (oldest first)
+    const results = await db.select()
+      .from(messagesTable)
+      .where(eq(messagesTable.match_id, input.match_id))
+      .orderBy(asc(messagesTable.created_at))
+      .execute();
+
+    // Return the messages (no numeric conversions needed for this table)
+    return results;
+  } catch (error) {
+    console.error('Failed to get match messages:', error);
+    throw error;
+  }
 };

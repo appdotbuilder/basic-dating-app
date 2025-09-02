@@ -1,9 +1,24 @@
+import { db } from '../db';
+import { matchesTable } from '../db/schema';
 import { type GetUserMatchesInput, type Match } from '../schema';
+import { or, eq } from 'drizzle-orm';
 
 export const getUserMatches = async (input: GetUserMatchesInput): Promise<Match[]> => {
-    // This is a placeholder declaration! Real code should be implemented here.
-    // The goal of this handler is fetching all matches for a specific user.
-    // It should query the matches table where the user is either user1_id or user2_id.
-    // Should include relations to get the other user's profile information.
-    return Promise.resolve([]);
+  try {
+    // Query matches where the user is either user1 or user2
+    const results = await db.select()
+      .from(matchesTable)
+      .where(
+        or(
+          eq(matchesTable.user1_id, input.user_id),
+          eq(matchesTable.user2_id, input.user_id)
+        )
+      )
+      .execute();
+
+    return results;
+  } catch (error) {
+    console.error('Get user matches failed:', error);
+    throw error;
+  }
 };
